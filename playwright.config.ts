@@ -1,4 +1,11 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+
+// Loads PLAYWRIGHT_TEST_EMAIL/PASSWORD (see tests/auth.setup.ts) without
+// adding a dotenv dependency.
+if (existsSync('.env.local')) {
+  process.loadEnvFile('.env.local');
+}
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -27,12 +34,10 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
-      // Signs in once (headed, so a human can complete the Google/GitHub
-      // OAuth flow) and saves the session to playwright/.auth/user.json.
-      // See tests/auth.setup.ts.
+      // Signs in once via the email/password form and saves the session to
+      // playwright/.auth/user.json. See tests/auth.setup.ts.
       name: 'setup',
       testMatch: /.*\.setup\.ts/,
-      use: { headless: false },
     },
 
     {
