@@ -42,6 +42,11 @@ export function LoginForm({
       if (error) throw error;
       // Update this route to redirect to an authenticated route. The user already has an active session.
       router.push("/workspace");
+      // router.push alone only swaps the client-rendered route — Server
+      // Components higher up the tree (e.g. the header's ArchiveAuthStatus,
+      // which reads the session) don't re-run, so they'd keep showing the
+      // pre-login "Sign in / Sign up" state. refresh() re-fetches them.
+      router.refresh();
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
